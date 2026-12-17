@@ -4,7 +4,7 @@
 
 Forecasting portfolio application for exploring store sales, estimating individual store-day sales and evaluating 12-week planning scenarios.
 
-[Open live app](https://sales-prediction-ai-k376thmymqszdcpioenwvo.streamlit.app/) · [Source code](app.py) · [Reproduce metrics](validate_predictions.py)
+[Hosted app (deployment under verification)](https://sales-prediction-ai-k376thmymqszdcpioenwvo.streamlit.app/) · [Source code](app.py) · [Reproduce metrics](validate_predictions.py)
 
 ![Held-out actual versus predicted daily sales from the repository prediction export](prediction_evidence.png)
 
@@ -44,7 +44,11 @@ streamlit run app.py
 python validate_predictions.py
 ```
 
-See the application for required input schema. Load model.pkl only from a trusted source; matching training-library versions may be needed.
+See the application for required input schema. Load `model.pkl` only from a trusted source. The requirements pin scikit-learn 1.6.1 to match the original serialized model.
+
+## Runtime verification — 17 Dec 2026
+
+The original saved model loaded locally with scikit-learn 1.6.1 and returned a numeric prediction for a synthetic feature row. The application also passed Python syntax compilation. Model loading is now cached and failures are isolated to the affected prediction panel. The hosted Streamlit deployment still reported an application error after the repository update; a successful hosted rebuild and end-to-end prediction have not yet been verified.
 
 ## Limitations
 
