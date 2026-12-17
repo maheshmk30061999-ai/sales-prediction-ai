@@ -1,30 +1,51 @@
-# 📈 Sales Prediction AI | Machine Learning & Streamlit Dashboard
+# Rossmann Retail Sales Prediction | Random Forest & Streamlit
 
-### Retail Sales Prediction using Random Forest Regression
+**Python · pandas · scikit-learn · Streamlit · Regression**
 
-An end-to-end Machine Learning project that analyzes historical retail sales, predicts daily store sales, and provides 12-week sales forecasting scenarios through an interactive Streamlit dashboard.
+Forecasting portfolio application for exploring store sales, estimating individual store-day sales and evaluating 12-week planning scenarios.
 
-**Technologies:** Python | Pandas | NumPy | Scikit-learn | Random Forest | Matplotlib | Streamlit
+[Open live app](https://sales-prediction-ai-k376thmymqszdcpioenwvo.streamlit.app/) · [Source code](app.py) · [Reproduce metrics](validate_predictions.py)
 
-**Model Performance:**
-- R² Score: 0.9324
-- MAE: 574.02
-- RMSE: 907.87
+![Held-out actual versus predicted daily sales from the repository prediction export](prediction_evidence.png)
 
-## Project Screenshots
+## Model evaluation
 
-### Sales Dashboard
-![Sales Dashboard](screenshots/sales-dashboard.png)
+| Metric | Recomputed from held-out prediction export |
+|---|---:|
+| Prediction rows | 9,450 |
+| R² | 0.9324 |
+| Mean absolute error | 574.02 |
+| Root mean squared error | 907.87 |
+| Dates covered | Jan 24 – Jul 31, 2015 |
 
-### Sales Prediction
-![Sales Prediction](screenshots/single-day-prediction.png)
+These figures were independently recomputed from the repository's `test_predictions.csv`; the model was not retrained. R² is explained variation, not classification accuracy.
 
-### 12-Week Forecast
-![12-Week Forecast](screenshots/12-week-forecast.png)
+## Business capabilities
 
-### Model Results
-![Model Results](screenshots/model-results.png)
+| Module | Function |
+|---|---|
+| Sales dashboard | Upload historical Rossmann train.csv, inspect store filters, daily trends and top 20 stores. |
+| Day-level estimation | Inputs include store, date, opening flag, promotion and holidays; estimates use saved Random Forest. |
+| 12-week scenario | Visualize exported future assumptions and download store-level predictions. |
+| Evaluation | Actual versus predicted, daily totals, error ranking, searchable store results and error export. |
 
-## 🚀 Live Application
+## Application previews
 
-[Click Here to Explore Sales Prediction AI](https://sales-prediction-ai-k376thmymqszdcpioenwvo.streamlit.app/)
+![Sales dashboard](screenshots/sales-dashboard.png)
+![Prediction preview](screenshots/single-day-prediction.png)
+![Forecast preview](screenshots/12-week-forecast.png)
+![Model results](screenshots/model-results.png)
+
+## Run locally
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+python validate_predictions.py
+```
+
+See the application for required input schema. Load model.pkl only from a trusted source; matching training-library versions may be needed.
+
+## Limitations
+
+12-week output is a historical-data scenario, not a validated future forecast. Promotions and holiday flags are assumed absent in those scenarios. Performance is measured on the provided holdout only, not on current market data; independent forward testing is required.
