@@ -18,26 +18,25 @@ st.set_page_config(page_title="Sales Prediction AI", page_icon="📈", layout="w
 st.title("Sales Prediction AI - Rossmann Dashboard")
 st.caption("Random Forest | Store Sales Analysis | 12-Week Scenario Forecast")
 
-if not (ROOT / "model.pkl").exists():
-    st.error("model.pkl is missing. Copy your Colab-trained model.pkl next to app.py.")
-    st.stop()
-try:
-    model = joblib.load(ROOT / "model.pkl")
-except Exception as exc:
-    st.error(f"Could not load model.pkl. Check training and app library versions: {exc}")
-    st.stop()
+# Load prediction assets independently: historical analytics and saved evaluation
+# remain operational even when the model needs a compatible environment.
+@st.cache_resource
+def load_model():
+    return joblib.load(ROOT / "model.pkl")
 
-if not (ROOT / "stores.csv").exists():
-    st.error("stores.csv is missing. Copy the file generated in your Colab notebook.")
-    st.stop()
-stores_df = pd.read_csv(ROOT / "stores.csv")
-if "Store" not in stores_df.columns:
-    st.error("stores.csv should contain a Store column.")
-    st.stop()
-stores = sorted(stores_df["Store"].dropna().astype(int).unique().tolist())
-if not stores:
-    st.error("stores.csv contains no stores.")
-    st.stop()
+model = None
+model_error = None
+try:
+    model = load_model()
+except Exception as exc:
+    model_error = f"Prediction model unavailable: {type(exc).__name__}: {exc}"
+
+stores = []
+try:
+    stores_df = pd.read_csv(ROOT / "stores.csv")
+    stores = sorted(stores_df["Store"].dropna().astype(int).unique().tolist())
+except (OSError, KeyError, ValueError):
+    pass
 
 analysis_tab, predict_tab, forecast_tab, results_tab = st.tabs([
     "Sales Dashboard", "Predict Sales", "12-Week Forecast", "Model Results"
@@ -101,38 +100,44 @@ with analysis_tab:
 # --------------------------------- PREDICTION -------------------------------
 with predict_tab:
     st.subheader("Single-day sales prediction")
-    with st.form("predict_sales_form"):
-        store = st.selectbox("Store", stores)
-        date = st.date_input("Prediction Date", value=pd.Timestamp("2015-08-01").date())
-        open_flag = st.selectbox("Is store open?", [1, 0])
-        promo = st.selectbox("Promotion active?", [0, 1])
-        state_holiday = st.selectbox("State holiday", ["0", "a", "b", "c"])
-        school_holiday = st.selectbox("School holiday?", [0, 1])
-        submitted = st.form_submit_button("Predict Sales")
-    if submitted:
-        date = pd.Timestamp(date)
-        data = pd.DataFrame([{
-            "Store": store,
-            "DayOfWeek": date.dayofweek + 1,
-            "Open": open_flag,
-            "Promo": promo,
-            "StateHoliday": {"0": 0, "a": 1, "b": 2, "c": 3}[state_holiday],
-            "SchoolHoliday": school_holiday,
-            "Year": date.year,
-            "Month": date.month,
-            "Day": date.day,
-            "WeekOfYear": int(date.isocalendar().week),
-        }])
-        try:
-            predicted = float(model.predict(data)[0])
-            if open_flag == 0:
-                predicted = 0.0
-            st.metric("Estimated Sales", f"{max(predicted, 0):,.2f}")
-            st.caption("Based on historical sales and selected conditions. This is an estimate.")
-            if date.year > 2015:
-                st.warning("The Rossmann dataset is historical. Future-date estimates are illustrative.")
-        except Exception as exc:
-            st.error(f"Prediction failed: {exc}")
+    if model is None:
+        st.error(model_error or "Prediction model unavailable.")
+        st.info("Use the training-version requirements to restore predictions. The other dashboard tabs remain available.")
+    elif not stores:
+        st.warning("No valid store list is available. Restore stores.csv to enable predictions.")
+    else:
+        with st.form("predict_sales_form"):
+            store = st.selectbox("Store", stores)
+            date = st.date_input("Prediction Date", value=pd.Timestamp("2015-08-01").date())
+            open_flag = st.selectbox("Is store open?", [1, 0])
+            promo = st.selectbox("Promotion active?", [0, 1])
+            state_holiday = st.selectbox("State holiday", ["0", "a", "b", "c"])
+            school_holiday = st.selectbox("School holiday?", [0, 1])
+            submitted = st.form_submit_button("Predict Sales")
+        if submitted:
+            date = pd.Timestamp(date)
+            data = pd.DataFrame([{
+                "Store": store,
+                "DayOfWeek": date.dayofweek + 1,
+                "Open": open_flag,
+                "Promo": promo,
+                "StateHoliday": {"0": 0, "a": 1, "b": 2, "c": 3}[state_holiday],
+                "SchoolHoliday": school_holiday,
+                "Year": date.year,
+                "Month": date.month,
+                "Day": date.day,
+                "WeekOfYear": int(date.isocalendar().week),
+            }])
+            try:
+                predicted = float(model.predict(data)[0])
+                if open_flag == 0:
+                    predicted = 0.0
+                st.metric("Estimated Sales", f"{max(predicted, 0):,.2f}")
+                st.caption("Based on historical sales and selected conditions. This is an estimate.")
+                if date.year > 2015:
+                    st.warning("The Rossmann dataset is historical. Future-date estimates are illustrative.")
+            except Exception as exc:
+                st.error(f"Prediction failed: {exc}")
 
 # --------------------------------- FORECAST ---------------------------------
 with forecast_tab:
