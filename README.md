@@ -4,7 +4,7 @@
 
 Forecasting portfolio application for exploring store sales, estimating individual store-day sales and evaluating 12-week planning scenarios.
 
-[Hosted app (deployment under verification)](https://sales-prediction-ai-k376thmymqszdcpioenwvo.streamlit.app/) · [Source code](app.py) · [Reproduce metrics](validate_predictions.py)
+[Open live app](https://sales-prediction-ai-k376thmymqszdcpioenwvo.streamlit.app/) · [Source code](app.py) · [Reproduce metrics](validate_predictions.py)
 
 ![Held-out actual versus predicted daily sales from the repository prediction export](prediction_evidence.png)
 
@@ -44,11 +44,11 @@ streamlit run app.py
 python validate_predictions.py
 ```
 
-See the application for required input schema. Load `model.pkl` only from a trusted source. The requirements pin scikit-learn 1.6.1 to match the original serialized model.
+Use Python 3.12 (the verified hosted runtime). See the application for required input schema. Load `model.pkl` only from a trusted source. The requirements pin scikit-learn 1.6.1 to match the original serialized model.
 
 ## Runtime verification — 17 Dec 2026
 
-The original saved model loaded locally with scikit-learn 1.6.1 and returned a numeric prediction for a synthetic feature row. The application also passed Python syntax compilation. Model loading is now cached and failures are isolated to the affected prediction panel. The hosted Streamlit deployment still reported an application error after the repository update; a successful hosted rebuild and end-to-end prediction have not yet been verified.
+The original saved model loaded locally with scikit-learn 1.6.1 and returned a numeric prediction for a synthetic feature row. The application also passed Python syntax compilation. Model loading is now cached and failures are isolated to the affected prediction panel. The hosted environment was switched from Python 3.14 to Python 3.12 to install the matching scikit-learn 1.6.1 wheel. The application rebuilt successfully without changing its URL. A live test for Store 1, 1 August 2015, open=1, promotion=0, state holiday=0 and school holiday=0 returned estimated sales **5,302.58**, matching the local result to two decimals. The 12-week scenario and Model Results panels also rendered; the latter reported MAE 574.02, RMSE 907.87, R² 0.9324 and 9,450 test predictions. Historical CSV upload and individual downloads were not exercised in this smoke test.
 
 ## Limitations
 
